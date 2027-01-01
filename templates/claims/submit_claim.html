@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+    <h1>Claim: {{item.item_name}}</h1>
+    <p>Item ownership verify karne ke liye answers dein.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% for q in questions %}
+        <label>{{forloop.counter}}. {{q.question}}</label>
+        <textarea name="q_{{q.pk}}" required></textarea>
+        {% endfor %}
+        <button>Submit Claim</button>
+    </form>
+</section>
+{% endblock %}

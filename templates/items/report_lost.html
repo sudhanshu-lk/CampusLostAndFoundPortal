@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+    <h1>Report Lost Item</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{form.as_p}}
+        <button>Submit Report</button>
+    </form>
+</section>
+{% endblock %}

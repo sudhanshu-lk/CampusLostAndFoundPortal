@@ -1,0 +1,176 @@
+
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Admin Dashboard</h1>
+
+<div class="stats">
+    <div class="panel">
+        <b>{{ lost_items.count }}</b>
+        <span>Lost Reports</span>
+    </div>
+
+    <div class="panel">
+        <b>{{ found_count }}</b>
+        <span>Found Items</span>
+    </div>
+
+    <div class="panel">
+        <b>{{ pending_claims }}</b>
+        <span>Pending Claims</span>
+    </div>
+</div>
+
+<div class="actions">
+    <a class="button" href="{% url 'register_found' %}">
+        + Register Found Item
+    </a>
+
+    <a class="button secondary" href="{% url 'claim_list' %}">
+        View All Claims
+    </a>
+
+    <a class="button secondary" href="{% url 'monthly_report' %}">
+        Monthly Report
+    </a>
+</div>
+
+<h2>Student Lost Item Reports</h2>
+
+<div class="panel">
+    <table>
+        <tr>
+            <th>Student</th>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Lost Location</th>
+            <th>Lost Date</th>
+            <th>Reported On</th>
+        </tr>
+
+        {% for x in lost_items %}
+        <tr>
+            <td>{{ x.reported_by.username }}</td>
+            <td>{{ x.item_name }}</td>
+            <td>{{ x.category }}</td>
+            <td>{{ x.description }}</td>
+            <td>{{ x.lost_location }}</td>
+            <td>{{ x.lost_date }}</td>
+            <td>{{ x.created_at|date:"d M Y" }}</td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="7">No student reports.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<h2>Registered Found Items – View Claims</h2>
+
+<style>
+    .item-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .action-btn {
+        display: inline-block;
+        padding: 9px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .view-btn {
+        background: #198754;
+    }
+
+    .qr-btn {
+        background: #6f42c1;
+    }
+
+    .edit-btn {
+        background: #0d6efd;
+    }
+
+    .action-btn:hover {
+        opacity: 0.85;
+        color: white;
+    }
+
+    .item-qr {
+        width: 130px;
+        height: 130px;
+        object-fit: contain;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="cards">
+
+    {% for x in recent_found %}
+
+    <article class="panel">
+
+        <h3>{{ x.item_name }}</h3>
+
+        <p>
+            <b>Category:</b> {{ x.category }}
+        </p>
+
+        <p>
+            <b>Status:</b> {{ x.status }}
+        </p>
+
+        {% if x.qr_code %}
+            <img
+                src="{{ x.qr_code.url }}"
+                alt="QR Code for {{ x.item_name }}"
+                class="item-qr"
+            >
+        {% else %}
+            <p>QR code not generated.</p>
+        {% endif %}
+
+        <div class="item-actions">
+
+            <a
+                href="{% url 'item_claims' x.qr_token %}"
+                class="action-btn view-btn">
+                View Claims
+            </a>
+
+            <a
+                href="{% url 'print_qr' x.pk %}"
+                class="action-btn qr-btn">
+                Print QR
+            </a>
+
+            <a
+                href="{% url 'edit_found_item' x.pk %}"
+                class="action-btn edit-btn">
+                Edit Item
+            </a>
+
+        </div>
+
+    </article>
+
+    {% empty %}
+
+    <div class="panel">
+        <p>No found items registered yet.</p>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+    <h1>Register Found Item</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <h2>Found Item Details</h2>
+        {{form.as_p}}
+        <hr>
+
+        <h2>Verification Questions</h2>
+
+        <div id="question-area">
+            <div class="question-row">
+                <label>Question</label>
+                <input name="question[]" required placeholder="Example: Item par kaunsa sticker laga hai?">
+                <label>Correct answer</label>
+                <input name="answer[]" required placeholder="Correct answer">
+            </div>
+        </div>
+
+        <button type="button" class="secondary" onclick="addQuestion()">+ Add another question</button>
+        <br><br>
+        <button type="submit">Save Found Item & Generate QR</button>
+    </form>
+</section>
+<script>
+    function addQuestion(){
+        const area=document.getElementById('question-area');
+        const row=document.createElement('div');
+        row.className='question-row';
+        row.innerHTML='<hr><label>Question</label><input name="question[]" required placeholder="Enter verification question"><label>Correct answer</label><input name="answer[]" required placeholder="Enter correct answer"><button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>';
+        area.appendChild(row);}
+</script>
+{% endblock %}

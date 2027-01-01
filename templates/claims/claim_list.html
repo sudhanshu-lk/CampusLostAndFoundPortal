@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+{% if item %}
+    <h1>View Claims – {{ item.item_name }}</h1>
+
+    <section class="panel">
+        <h2>Found Item Details</h2>
+
+        <p><b>Item:</b> {{ item.item_name }}</p>
+        <p><b>Category:</b> {{ item.category }}</p>
+        <p><b>Status:</b> {{ item.status }}</p>
+
+        {% if item.qr_code %}
+            <h3>Item QR Code</h3>
+            <img src="{{ item.qr_code.url }}"
+                 alt="Item QR Code"
+                 style="width:180px; height:180px;">
+
+            <br>
+
+            <a href="{% url 'print_qr' item.pk %}">
+                Print QR
+            </a>
+        {% endif %}
+    </section>
+{% else %}
+    <h1>All Student Claims</h1>
+{% endif %}
+
+<p>Highest score wale claims list mein upar hain.
+Final decision Admin karega.</p>
+
+{% for c in claims %}
+
+<section class="panel">
+
+    <h2>{{ c.found_item.item_name }} — {{ c.student.username }}</h2>
+
+    <p>
+        <b>Score:</b> {{ c.score }} / {{ c.answers.count }}
+        ·
+        <b>Status:</b> {{ c.status }}
+    </p>
+
+    <table>
+        <tr>
+            <th>Question</th>
+            <th>Student Answer</th>
+            <th>Correct Answer</th>
+            <th>Result</th>
+        </tr>
+
+        {% for a in c.answers.all %}
+        <tr>
+            <td>{{ a.question.question }}</td>
+            <td>{{ a.answer }}</td>
+            <td>{{ a.question.correct_answer }}</td>
+            <td>
+                {% if a.is_correct %}
+                    Correct
+                {% else %}
+                    Incorrect
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    {% if c.status == "pending" %}
+
+    <form class="inline" method="post"
+          action="{% url 'claim_decision' c.pk 'approve' %}">
+        {% csrf_token %}
+        <button type="submit">Approve</button>
+    </form>
+
+    <form class="inline" method="post"
+          action="{% url 'claim_decision' c.pk 'reject' %}">
+        {% csrf_token %}
+        <button type="submit" class="danger">Reject</button>
+    </form>
+
+    {% endif %}
+
+</section>
+
+{% empty %}
+    <section class="panel">
+        <p>No claims submitted for this item yet.</p>
+    </section>
+{% endfor %}
+
+{% endblock %}

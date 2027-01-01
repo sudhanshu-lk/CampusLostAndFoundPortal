@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Monthly Report — {{month}}</h1>
+<div class="stats">
+    <div class="panel"><b>{{lost}}</b>
+        <span>Lost Reports This Month</span>
+    </div>
+    <div class="panel"><b>{{found}}</b>
+        <span>Found Items This Month</span>
+    </div>
+    <div class="panel"><b>{{returned}}</b>
+        <span>Returned Items Registered This Month</span>
+    </div>
+</div>
+<a class="button" href="{% url 'export_excel' %}">Export Excel</a>
+{% endblock %}

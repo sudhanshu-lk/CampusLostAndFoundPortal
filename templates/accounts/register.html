@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow">
+    <h1>Student Registration</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{form.as_p}}
+        <button>Create Account</button>
+    </form>
+</section>
+{% endblock %}

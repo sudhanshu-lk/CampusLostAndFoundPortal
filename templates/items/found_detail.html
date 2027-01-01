@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+    <h1>{{item.item_name}}</h1>
+    {% if item.photo %}
+    <img class="detail-photo" src="{{item.photo.url}}">
+    {% endif %}<p>
+        <b>Category:</b> {{item.category}}</p>
+        <p><b>Description:</b> {{item.description}}</p>
+        <p><b>Found at:</b> {{item.found_location}}</p>
+        <p><b>Found date:</b> {{item.found_date}}</p>
+{% if user.role == "student" and item.status == "available" %}<a class="button" href="{% url 'submit_claim' item.pk %}">Claim this item</a>{% endif %}
+{% if user.role == "admin" %}<a class="button" href="{% url 'print_qr' item.pk %}">Print QR</a>{% endif %}</section>{% endblock %}

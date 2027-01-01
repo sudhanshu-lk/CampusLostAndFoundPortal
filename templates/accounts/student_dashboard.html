@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>Student Dashboard</h1>
+
+<p>Welcome, {{user.first_name|default:user.username}}</p>
+
+<div class="actions">
+    <a class="button" href="{% url 'report_lost' %}">+ Report Lost Item</a>
+</div>
+
+<h2>Possible Match Notifications</h2>
+
+{% for n in notices %}
+<div class="panel">{{n.message}} 
+    {% if n.url %}
+    <a href="{{n.url}}">View item</a>
+    {% endif %}
+</div>
+{% empty %}
+<p>No notifications yet.</p>
+{% endfor %}
+
+<h2>Available Found Items</h2>
+
+<div class="cards">
+    {% for item in found_items %}
+    <article class="panel">
+        {% if item.photo %}
+        <img class="item-photo" src="{{item.photo.url}}">
+        {% endif %}
+        <h3>{{item.item_name}}</h3>
+        <p>{{item.category}} · {{item.found_location}}</p>
+        <a href="{% url 'found_detail' item.pk %}">View details</a>
+    </article>
+    {% empty %}
+    <p>No found items listed.</p>
+    {% endfor %}
+</div>
+
+<h2>My Lost Reports</h2>
+
+<div class="panel">
+    <table>
+        <tr>
+            <th>Item</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>{% for x in lost_items %}<tr>
+            <td>{{x.item_name}}</td>
+            <td>{{x.category}}</td>
+            <td>{{x.lost_location}}</td>
+            <td>{{x.lost_date}}</td>
+            <td>{{x.status}}</td>
+        </tr>{% empty %}<tr>
+            <td colspan="5">No reports yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<h2>My Claims</h2>
+
+<div class="panel">
+    <table>
+        <tr>
+            <th>Item</th>
+            <th>Score</th>
+            <th>Status</th>
+        </tr>{% for c in claims %}<tr>
+            <td>{{c.found_item.item_name}}</td>
+            <td>{{c.score}}</td>
+            <td>{{c.status}}</td>
+        </tr>{% empty %}
+        <tr>
+            <td colspan="3">No claims yet.</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

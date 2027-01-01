@@ -1,0 +1,120 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+    <h2>Edit Found Item</h2>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <h4>Item Details</h4>
+        {{ form.as_p }}
+
+        <hr>
+
+        <h4>Verification Questions</h4>
+        <p>Add questions that only the real owner is likely to answer correctly.</p>
+
+        <div id="question-container">
+
+            {% for q in questions %}
+            <div class="question-row border rounded p-3 mb-3">
+
+                <input type="hidden" name="question_id[]" value="{{ q.id }}">
+
+                <label>Question</label>
+                <input
+                    type="text"
+                    name="question[]"
+                    class="form-control mb-2"
+                    value="{{ q.question }}"
+                    required
+                >
+
+                <label>Correct Answer</label>
+                <input
+                    type="text"
+                    name="answer[]"
+                    class="form-control mb-2"
+                    value="{{ q.correct_answer }}"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="btn btn-danger btn-sm"
+                    onclick="this.parentElement.remove()">
+                    Remove Question
+                </button>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        <button
+            type="button"
+            class="btn btn-secondary mb-3"
+            onclick="addQuestion()">
+            + Add Question
+        </button>
+
+        <br>
+
+        <button type="submit" class="btn btn-primary">
+            Save Changes
+        </button>
+
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-dark">
+            Cancel
+        </a>
+
+    </form>
+</div>
+
+
+<script>
+function addQuestion() {
+
+    const container = document.getElementById("question-container");
+
+    const div = document.createElement("div");
+
+    div.className = "question-row border rounded p-3 mb-3";
+
+    div.innerHTML = `
+        <input type="hidden" name="question_id[]" value="">
+
+        <label>Question</label>
+        <input
+            type="text"
+            name="question[]"
+            class="form-control mb-2"
+            placeholder="Enter verification question"
+            required
+        >
+
+        <label>Correct Answer</label>
+        <input
+            type="text"
+            name="answer[]"
+            class="form-control mb-2"
+            placeholder="Enter correct answer"
+            required
+        >
+
+        <button
+            type="button"
+            class="btn btn-danger btn-sm"
+            onclick="this.parentElement.remove()">
+            Remove Question
+        </button>
+    `;
+
+    container.appendChild(div);
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel narrow center">
+    <h1>Item QR Code</h1>
+    <h2>{{item.item_name}}</h2>
+    {% if item.qr_code %}
+    <img class="qr" src="{{item.qr_code.url}}">
+    {% endif %}
+    <p>QR ko item ke saath attach/print karein.</p>
+    <button onclick="window.print()">Print QR</button>
+</section>
+{% endblock %}
