@@ -1,5 +1,6 @@
 
 import os
+
 from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth import get_user_model
 
@@ -30,16 +31,19 @@ class Command(BaseCommand):
             }
         )
 
+        user.email = email
         user.role = "admin"
         user.is_staff = True
         user.is_superuser = True
         user.is_active = True
 
-        if created:
-            user.set_password(password)
+        # Always configure password from Render Environment Variables
+        user.set_password(password)
 
         user.save()
 
         self.stdout.write(
-            self.style.SUCCESS("Render admin account is ready.")
+            self.style.SUCCESS(
+                "Render admin account is ready."
+            )
         )

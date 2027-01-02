@@ -1,7 +1,12 @@
+import os
+import tempfile
+
+from django.core.management import call_command
+from django.db import transaction
 
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import render, redirect
 
 from .forms import RegisterForm, LoginForm
@@ -135,4 +140,75 @@ def admin_dashboard(request):
             "pending_claims": pending_claims,
             "recent_found": found_items
         }
+    )
+
+@user_passes_test(lambda user: user.is_authenticated and user.is_superuser)
+def restore_database(request):
+
+    if request.method == "POST":
+        backup_file = request.FILES.get("backup_file")
+
+        if not backup_file:
+            messages.error(request, "Please select backup file.")
+            return redirect("restore_database")
+
+        if not backup_file.name.endswith(".json"):
+            messages.error(request, "Only JSON backup files are allowed.")
+            return redirect("restore_database")
+
+        if backup_file.size > 5 * 1024 * 1024:
+            messages.error(request, "File size must be below 5 MB.")
+            return redirect("restore_database")
+
+        temp_path = None
+
+        try:
+            with tempfile.NamedTemporaryFile(
+                suffix=".json", delete=False
+            ) as temp_file:
+
+                temp_path = temp_file.name
+
+                for chunk in backup_file.chunks():
+                    temp_file.write(chunk)
+
+            with transaction.atomic():
+
+                # Clear existing PostgreSQL data
+                call_command(
+                    "flush",
+                    interactive=False,
+                    verbosity=0
+                )
+
+                # Restore old database
+                call_command(
+                    "loaddata",
+                    temp_path,
+                    verbosity=0
+                )
+
+                # Configure Render admin again
+                call_command("create_render_admin")
+
+            messages.success(
+                request,
+                "Database restored successfully!"
+            )
+
+            return redirect("login")
+
+        except Exception as e:
+            messages.error(
+                request,
+                f"Restore failed: {str(e)}"
+            )
+
+        finally:
+            if temp_path and os.path.exists(temp_path):
+                os.remove(temp_path)
+
+    return render(
+        request,
+        "restore/restore_database.html"
     )

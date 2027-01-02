@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2>Restore Database</h2>
+
+<p>Select your previous data_backup.json file.</p>
+
+<form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <input
+        type="file"
+        name="backup_file"
+        accept=".json"
+        required
+    >
+
+    <br><br>
+
+    <button type="submit">
+        Restore Database
+    </button>
+</form>
+
+{% endblock %}

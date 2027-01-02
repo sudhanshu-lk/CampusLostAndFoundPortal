@@ -8,3 +8,8 @@ media/
 staticfiles/
 .idea/
 .vscode/
+
+data_backup.json
+db_backup.sqlite3
+data.xlsx
+OneDrive/
